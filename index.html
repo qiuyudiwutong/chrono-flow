@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChronoFlow 时间管理工具</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-card">
+          <h1>ChronoFlow</h1>
+        </div>
+
+        <section class="panel chat-panel">
+          <div class="panel-head">
+            <h2>自然语言输入</h2>
+            <span class="pill">中文</span>
+          </div>
+          <form id="nlForm" class="nl-form">
+            <textarea
+              id="nlInput"
+              rows="4"
+              placeholder="例如：明天 09:00-10:30 项目晨会 提前15分钟提醒 子事项：09:00-09:20 对齐目标；09:20-10:00 评审任务"
+            ></textarea>
+            <div class="nl-actions">
+              <button type="submit" class="primary-button">解析并执行</button>
+              <div class="nl-hint">也支持：查看今天日程 / 今天 14:00-15:00 写周报</div>
+            </div>
+          </form>
+          <div class="chat-log" id="chatLog"></div>
+        </section>
+
+      </aside>
+
+      <main class="main-content">
+        <section class="hero-card">
+          <div class="hero-main">
+            <div class="hero-copy">
+              <h2 id="heroDateTitle"></h2>
+              <p id="heroSummary" class="hero-summary"></p>
+            </div>
+            <div class="stats-grid hero-stats" id="statsGrid"></div>
+          </div>
+          <div class="hero-actions">
+            <button id="todayButton" class="ghost-button">回到今天</button>
+            <button id="toggleViewButton" class="primary-button">切换到月历</button>
+            <button id="notifyButton" class="ghost-button">开启浏览器提醒</button>
+          </div>
+        </section>
+
+        <section id="notifyStatus" class="alert-card notify-status hidden"></section>
+
+        <section id="globalAlert" class="alert-card hidden"></section>
+
+        <div class="content-grid">
+          <section class="panel schedule-panel">
+            <div class="panel-head">
+              <h2>日程安排</h2>
+              <div class="date-nav">
+                <button id="prevDateButton" class="icon-button" aria-label="上一天">‹</button>
+                <input id="selectedDateInput" type="date" />
+                <button id="nextDateButton" class="icon-button" aria-label="下一天">›</button>
+              </div>
+            </div>
+            <div id="dayView" class="view-panel"></div>
+            <div id="calendarView" class="view-panel hidden"></div>
+          </section>
+
+          <section class="panel editor-panel">
+            <div class="panel-head">
+              <h2>事项编辑</h2>
+              <span class="pill" id="editorModeLabel">新建</span>
+            </div>
+
+            <form id="taskForm" class="task-form">
+              <input type="hidden" id="taskId" />
+              <label>
+                <span>事项名称</span>
+                <input id="taskTitle" type="text" maxlength="80" placeholder="输入事项名称" required />
+              </label>
+
+              <div class="field-row">
+                <label>
+                  <span>日期</span>
+                  <input id="taskDate" type="date" required />
+                </label>
+                <label>
+                  <span>提醒</span>
+                  <select id="taskReminder">
+                    <option value="0">准点提醒</option>
+                    <option value="5">提前 5 分钟</option>
+                    <option value="10">提前 10 分钟</option>
+                    <option value="15" selected>提前 15 分钟</option>
+                    <option value="30">提前 30 分钟</option>
+                    <option value="60">提前 60 分钟</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label>
+                  <span>开始时间</span>
+                  <input id="taskStart" type="time" step="60" required />
+                </label>
+                <label>
+                  <span>结束时间</span>
+                  <input id="taskEnd" type="time" step="60" required />
+                </label>
+              </div>
+
+              <label>
+                <span>备注</span>
+                <textarea id="taskNotes" rows="3" placeholder="补充事项说明、地点、参与人等"></textarea>
+              </label>
+
+              <div class="subtasks-block">
+                <div class="subtasks-head">
+                  <h3>子事项拆分</h3>
+                  <button type="button" id="addSubtaskButton" class="ghost-button">新增子事项</button>
+                </div>
+                <div id="subtasksList" class="subtasks-list"></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-button">保存事项</button>
+                <button type="button" id="resetFormButton" class="ghost-button">清空表单</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="conflictDialog" class="conflict-dialog">
+      <form method="dialog" class="dialog-inner">
+        <h3>检测到时间冲突</h3>
+        <div id="conflictList" class="conflict-list"></div>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost-button">返回修改</button>
+          <button value="confirm" class="primary-button">仍然保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
